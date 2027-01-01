@@ -17,28 +17,22 @@ duplicated, never mirrored into this repo.
 | Directory | Contents |
 |---|---|
 | `autonomous-ai-agents/` | Multi-agent orchestration (kanban-multi-agent) |
-| `creative/` | Narrative design, viral copywriting, and visualization — narrative-heat-engineering (NHE), emotion-curve-feedback, narrative-content-writing, viral-tweet (X), prtimes-press-release, youtube-title-description, [demo-creator](creative/demo-creator/SKILL.md) (repository-based product videos), [visually-3d](https://github.com/NyxFoundation/visually-3d) |
+| `creative/` | Narrative design, viral copywriting, and visualization — narrative-heat-engineering (NHE), X, press releases, YouTube, panels and proposals, [demo-creator](creative/demo-creator/SKILL.md) (repository-based product videos), [visually-3d](https://github.com/NyxFoundation/visually-3d) |
 | `devops/` | Environment and operations workflows (nixos-environment, devops-workflows, mordred-hermes-setup) |
 | `formal-methods/` | Formal specification and verification ([docs2formalspec](https://github.com/NyxFoundation/docs2formalspec)) |
-| `presentation/` | Slidev deck authoring, figures, and stage delivery (slide, arch-diagram, animated-concept-slide, editorial-figures, panel-moderator-script) |
-| `productivity/` | Client-facing proposal + WBS authoring (pmbok-proposal-wbs), event management, Notion workflow optimization, Slack integration |
+| `presentation/` | Slidev deck authoring, figures, and stage delivery (slide, arch-diagram, animated-concept-slide, editorial-figures) |
+| `productivity/` | Event management, Notion workflow optimization, Slack integration |
 | `research/` | Formalization research programs, research-to-repo workflow, LaTeX editing craft |
 | `security/` | Specification-anchored security auditing ([speca](https://github.com/NyxFoundation/speca)) |
-| `software-development/` | Nyx-specific dev workflows — PR drafting, asset hosting, interests-issue authoring, procedural 3D visualization |
+| `software-development/` | Nyx-specific dev workflows — asset hosting, interests-issue authoring, procedural 3D visualization |
 
 Some skills (`creative/visually-3d`, `formal-methods/docs2formalspec`, `security/speca`) are thin
 wrappers that `git clone` a Nyx Foundation tool repo and drive its CLI — the skill documents the
 clone step and the workflow.
 
-Notable pairing: **narrative-heat-engineering** (design side) and **emotion-curve-feedback**
-(diagnostic side) form one methodology for any sequential content — slide decks, articles,
-landing pages, papers — write with NHE, diagnose with the emotion curves, then iterate.
+[Narrative Heat Engineering](creative/narrative-heat-engineering/SKILL.md) is the entry point for positioning, writing, [readability](creative/narrative-heat-engineering/references/writing/readability.md), reader feedback and emotion curves. Media-specific guides supply formats and checks.
 
-**pmbok-proposal-wbs** carries the same design/diagnose split into enterprise proposals: author the
-docx + WBS workbook, then hand the extracted text to an independent agent (Codex CLI / hermes) and
-iterate until it rules the document submittable. The rules it encodes — no meta text, no revision
-history, task rollup must equal role capacity, explicit buffer, rendered figures over code blocks —
-are the findings that survived that loop.
+The [format guides](creative/narrative-heat-engineering/references/formats/) include the [proposal and WBS templates](creative/narrative-heat-engineering/references/formats/proposal/guide.md) and [panel script checks](creative/narrative-heat-engineering/references/formats/panel/guide.md). Only NHE is registered for these workflows.
 
 ## Using these skills
 

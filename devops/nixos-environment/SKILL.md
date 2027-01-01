@@ -35,7 +35,7 @@ This machine is NixOS: the filesystem is immutable outside your home dir, and FH
 - `ModuleNotFoundError` → add the package to `--with` and retry
 - Charts with Japanese text: matplotlib FT2Font cannot load the system Noto CJK Variable Font
   by fname — set `font.family` to a name list (`Noto Sans CJK JP`, …) after a font-cache refresh;
-  see `creative/emotion-curve-feedback/references/matplotlib-cjk-fonts.md` for the full fix
+  see `creative/narrative-heat-engineering/references/review/matplotlib-cjk-fonts.md` for the full fix
 
 ## Useful paths
 
