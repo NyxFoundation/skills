@@ -410,5 +410,4 @@ Full notes, including where the OAuth token lives, in `references/toolchain.md`.
 ## Related skills
 
 `presentation/editorial-figures` (figure house style), `productivity/docx-proposal-filler`
-(filling a client-supplied form instead of authoring), `productivity/google-drive-upload`
-(when the Drive API path is blocked), `devops/nixos-environment` (uv / font notes).
+(filling a client-supplied form instead of authoring), `devops/nixos-environment` (uv / font notes).

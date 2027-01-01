@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# Private and externally maintained skills on this machine.
+/local/

@@ -1,8 +1,8 @@
 """南砺市様式docx生成（2026-07-31版）。
 
-issue #52 コメント5138640138（修正版提案書全文）を原本テンプレへ流し込む。
+指定されたMarkdown原稿を原本テンプレへ流し込む。
 fill_nanto_original_layout.py がベース。変更点:
-- 取得元コメントと章マーカーを現行構造（# 様式第1号／# 事業提案計画書／# 概算事業費調書）へ更新
+- 章マーカーを現行構造（# 様式第1号／# 事業提案計画書／# 概算事業費調書）へ更新
 - 必要最低補助額 5,000千円＋設定根拠の注記
 - 添付書類セルへ別添3点（補足資料・法人紹介資料・実績資料）を明記
 - セル内ネスト表を親セル実幅のdxa固定幅＋明示的tblGridで設定（前回の様式1幅不足の反省。pct指定は様式1本文セルにtcWが無く潰れる）
@@ -12,7 +12,7 @@ fill_nanto_original_layout.py がベース。変更点:
 import json
 import re
 import shutil
-import subprocess
+import argparse
 from pathlib import Path
 
 from docx import Document
@@ -27,7 +27,6 @@ from docx.shared import Pt
 # 別案件で使うときは、この2つを自分の入出力ディレクトリに差し替える。
 SOURCE_DIR = Path("/home/gohan/nanto-template-downloads")
 OUTPUT_DIR = Path("/home/gohan/nanto-original-layout-20260731")
-COMMENT_ENDPOINT = "repos/grandchildrice/life/issues/comments/5138640138"
 PROJECT_NAME = "デジタル技術を活用した井波地域文化資源の魅力発信及び販路開拓実証事業"
 
 FILES = {
@@ -65,11 +64,6 @@ ATTACHMENT_LINES = [
 ]
 
 
-def get_comment_body() -> str:
-    raw = subprocess.check_output(
-        ["gh", "api", COMMENT_ENDPOINT], text=True, encoding="utf-8"
-    )
-    return json.loads(raw)["body"]
 
 
 def between(text: str, start: str, end: str | None) -> str:
@@ -476,7 +470,10 @@ def validate(original: Path, output: Path, required: list[str]):
 
 
 def main():
-    body = get_comment_body()
+    parser = argparse.ArgumentParser(description="南砺市様式にMarkdown原稿を流し込む")
+    parser.add_argument("proposal", type=Path, help="提案書全文（UTF-8 Markdown）")
+    args = parser.parse_args()
+    body = "\n" + args.proposal.read_text(encoding="utf-8-sig")
     sections = plan_sections(body)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 

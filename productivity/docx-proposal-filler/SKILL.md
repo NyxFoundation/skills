@@ -30,12 +30,11 @@ docx を組むより、**配布された原本を開いて中身だけ差し替�
 | スライド PNG から別冊の法人紹介資料を組む | `scripts/deck_to_profile_docx.py` | 画像 + 補足文を1ページずつ並べる |
 
 いずれも実際の提出物（南砺市の実証事業）で通した実装。**そのまま動く汎用ツールではなく、
-先頭の定数を差し替えて使う参照実装**として読むこと。各スクリプトの冒頭に、取得元のコメント
-エンドポイント・入出力ディレクトリ・章マーカーが定数で置いてある。
+先頭の定数を差し替えて使う参照実装**として読むこと。案件に合わせて入出力ディレクトリと章マーカーを確認する。
 
 ```bash
-# 原本様式への流し込み（SOURCE_DIR / OUTPUT_DIR / COMMENT_ENDPOINT を書き換えてから）
-uv run --with python-docx python3 scripts/fill_form_template.py
+# 原本様式への流し込み（SOURCE_DIR / OUTPUT_DIR を書き換えてから）
+uv run --with python-docx python3 scripts/fill_form_template.py proposal.md
 
 # Notion の保存 JSON から A4横の docx
 uv run --with python-docx python3 scripts/notion_to_docx.py <enhanced_markdown.json>
@@ -109,6 +108,4 @@ negative = [ # (名前, 対象テキスト, 1つも出てはいけないパタ�
 - **`python-docx` は NixOS に入っていない。** `uv run --with python-docx python3 ...` で走らせる
   （→ `nixos-environment`）。
 - 原本テンプレは**必ずコピーしてから触る**。上書きすると再ダウンロードになる。
-- 長文を GitHub のコメントから取ってくる場合、シェルを経由させない。`gh api` の JSON を
-  Python 側で読む（`get_comment_body`）。同じ理由で issue 側の更新は
-  `personal/new-task/scripts/patch_issue_comment.js` を使う。
+- 提案書全文をUTF-8のMarkdownファイルで渡す。生成処理からIssueの取得・更新は行わない。

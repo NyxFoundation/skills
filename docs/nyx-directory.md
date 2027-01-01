@@ -6,8 +6,8 @@ Skills point here instead of hard-coding IDs, so an ID change is a one-line edit
 **No credentials live here.** API keys and tokens are configured per environment at setup time,
 never committed to this repo:
 
-- Notion API key → read from `~/.config/notion/api_key` (or the `notion` MCP server)
-- Slack / other gateways → hermes gateway config (`~/.hermes/config.yaml`, secrets in `~/.hermes/.env`)
+- Notion uses notion_temp during migration.
+- Google and Slack use Secretary. Keep authentication in the connector.
 
 ## Notion databases
 
