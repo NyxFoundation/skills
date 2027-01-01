@@ -98,20 +98,6 @@
 
 ---
 
-## Notion 保存（依頼された場合のみ）— Scrapbox DB に PRテンプレで
+## 保存
 
-保存を依頼された場合に限り、成果物を Notion Scrapbox DB に新規ページとして保存する（完了条件）。
-API 手順・ブロック追記の gotcha は **notion-databases** スキル、Scrapbox DB ID は **docs/nyx-directory.md** の「Scrapbox DB」を参照（ハードコードしない）。認証は `~/.config/notion/api_key` または `notion` MCP。
-
-**プロパティ**
-- `Name`（title）= `[PR原稿] <動画名> / YouTube`
-- `Tag`（multi_select）= `["PR原稿", "YouTube", "<案件名>"]`
-
-**本文ブロック（この順）**
-1. **callout(💡)** — 一言サマリ＋狙う感情トリガー1つ＋サムネの一言案
-2. **H2 タイトル案** — 本命＋別案2つ（Step 1）と選定理由（Step 6 の採点）
-3. **H2 概要欄（本命）** — Step 4 テンプレを埋めた完成形（チャプター・リンク・ハッシュタグ含む）
-4. **H2 バズ設計メモ** — フックの型／回収ポイント（何秒で約束を返すか）／サムネ分業／検索キーワード
-5. **H2 参考・出典**
-
-> Notion API は1回のページ作成で**100ブロック上限**。超えたら分割し `PATCH /v1/blocks/{id}/children` で追記。MCP 優先、失敗時 curl。保存後、作成ページ URL を返す。
+保存を明示された場合だけ、指定先の権限と既存書式を確認する。Notionは移行中の notion_temp を使い、結果を再確認する。

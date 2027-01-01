@@ -93,22 +93,13 @@ Details and the worked failure case in `references/wbs-and-estimation.md`.
 
 **出力**: タスク積み上げ＝ロール別工数、capacity 内、予備工数が別行で計上済み。
 
-### 4. Figures — render, then look at them
+### 4. Figures
 
-Anything structural (state machines, graphs, flows, architectures) gets a rendered PNG.
-A mermaid block or a code listing does not communicate. Use `presentation/editorial-figures`.
-Never rely on colour alone. **Open every PNG with the Read tool and fix it.**
-
-**出力**: 目視済みの PNG。
+Use visualization for diagrams. Keep the .puml source and embed its rendered PNG. Check the image at final size.
 
 ### 5. Generate
 
-```bash
-npm install docx && node make_docx.js                       # → proposal .docx
-uv run --quiet --with openpyxl python make_xlsx.py          # → WBS/Gantt/estimate .xlsx
-```
-
-Chapter order and the workbook sheet set: `references/document-skeleton.md`.
+Use office for production and validation. Preserve the source of an existing project. For new proposals use python-docx and openpyxl. See references/document-skeleton.md for chapter order.
 
 ### 6. Self-check — before spending a review round
 
@@ -149,22 +140,7 @@ right.** Satisfy the concern another way and report both.
 
 ### 8. Distribute
 
-```bash
-git add -A && git commit && git push                          # private repo
-
-rclone copy proposal.docx gdrive: --drive-root-folder-id <ID> --tpslimit 2   # originals
-rclone copy wbs.xlsx      gdrive: --drive-root-folder-id <ID> --tpslimit 2
-
-# native Google Docs/Sheets — first time only (rclone --drive-import-formats does NOT convert)
-curl -X POST ".../files/<FILE_ID>/copy" -d '{"mimeType":"application/vnd.google-apps.document",...}'
-
-# thereafter update IN PLACE so the shared URL survives
-curl -X PATCH ".../upload/drive/v3/files/<DOC_ID>?uploadType=media" --data-binary @proposal.docx
-```
-
-Full commands and the quota/backoff notes in `references/toolchain.md`.
-
----
+Deliver locally unless the user requests publication or sharing.
 
 ## Definition of done
 
@@ -175,7 +151,7 @@ Full commands and the quota/backoff notes in `references/toolchain.md`.
 [ ] 構造的な内容が図になっていて、全 PNG を目視した
 [ ] preflight_check.py が clean
 [ ] 外部エージェントが「提出可」と判定した
-[ ] private repo に push 済み、Drive に反映済み（共有済み URL は維持）
+[ ] 依頼された保存先で成果物を確認した
 [ ] レンダリング検証の可否を報告に明記した（LibreOffice が無ければ「未検証」と書く）
 ```
 
@@ -235,12 +211,12 @@ Present this as a **構成方針**, never as a reduction from an earlier draft.
 
 ### 6. Structural content gets a rendered figure
 
-A mermaid block, a DOT file, or a state-diagram in text does not communicate. Render it.
+Render architecture and flows from PlantUML to PNG.
 - Never rely on colour alone — a bar that is only a fill disappears in B&W print and PDF export.
   Put a glyph (`■`) in the cell too
 - **Open every PNG with the Read tool and fix it.** Tofu glyphs, overlaps, and overflow are invisible
   until rendered
-- See `presentation/editorial-figures` for the house style and `references/toolchain.md` for pitfalls
+- See `presentation/visualization` for the house style and `references/toolchain.md` for pitfalls
 
 ### 7. Unit price is separated from the document
 
@@ -333,58 +309,7 @@ not write the document.
 
 ## Generating the artifacts
 
-Templates in `assets/`. Run from a directory holding the assets and any figure PNGs.
-
-```bash
-npm install docx                                            # docx-js
-node make_docx.js                                           # → proposal .docx
-uv run --quiet --with openpyxl python make_schedule.py      # → schedule .xlsx（唯一の出典）
-uv run --quiet --with openpyxl python make_schedule.py --md # → 本文に貼る表
-uv run --quiet --with openpyxl python make_xlsx.py          # → WBS/estimate .xlsx
-uv run --quiet python preflight_check.py proposal.docx      # BLOCKER 0 が外部レビューの前提
-uv run --quiet --with pillow --with matplotlib python figure_preflight.py figures/*.png
-```
-
-`make_schedule.py` holds the task table, the effort ratios, the buffer ratio and the milestone dates
-in one place, and emits both the workbook and the markdown tables you paste into the body. Editing
-the body table by hand is how 425 and 447 person-days ended up in the same document for three
-revisions.
-
-`assets/make_docx.js` ships the helpers you need: cover page, `h1/h2/h3` with working outline levels,
-`p`, `bullet`, `note`, `table` (dual-width, safe shading), `code`, `figure` (ImageRun), `caption`,
-header/footer with page numbers, and a table-based Gantt that reads in B&W.
-
-`assets/make_xlsx.py` ships: the WBS row schema, a conditional-formatting Gantt keyed on start/end
-columns so bars follow edits, phase colouring, gate rows, and an estimate sheet whose unit-price and
-buffer-ratio cells are the designated inputs.
-
----
-
-## Distribution
-
-```bash
-# private repo
-git add -A && git commit && git push
-
-# Drive — originals
-rclone copy proposal.docx gdrive: --drive-root-folder-id <FOLDER_ID> --tpslimit 2
-
-# Drive — native Google Docs/Sheets (rclone --drive-import-formats does NOT convert; use the API)
-curl -X POST "https://www.googleapis.com/drive/v3/files/<FILE_ID>/copy" \
-  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"name":"...","mimeType":"application/vnd.google-apps.document","parents":["<FOLDER_ID>"]}'
-
-# updating an existing Google Doc IN PLACE keeps its URL — do this, don't re-copy
-curl -X PATCH "https://www.googleapis.com/upload/drive/v3/files/<DOC_ID>?uploadType=media" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document" \
-  --data-binary @proposal.docx
-```
-
-Drive API returns 403 quota errors readily — retry with 2–5 minute backoff.
-Full notes, including where the OAuth token lives, in `references/toolchain.md`.
-
----
+Follow office. Existing JavaScript templates are for maintaining projects built with them. Use a single calculation source for schedule, workbook and proposal.
 
 ## Honesty rules
 
@@ -401,7 +326,7 @@ Full notes, including where the OAuth token lives, in `references/toolchain.md`.
 - `references/client-ready-rules.md` — the full client-ready checklist, with before/after examples
 - `references/wbs-and-estimation.md` — WBS construction, gate design, effort reconciliation, buffer
 - `references/review-loop.md` — prompt templates for each round, triage rules, convergence
-- `references/toolchain.md` — docx-js / openpyxl / matplotlib / rclone / Drive API pitfalls
+- `references/toolchain.md` — docx-js / openpyxl / matplotlib pitfalls
 - `assets/make_docx.js`, `assets/make_xlsx.py` — generator skeletons (runnable as-is)
 - `assets/make_schedule.py` — single-source schedule: tasks → xlsx Gantt + markdown tables
 - `assets/figure_preflight.py` — font weight, stroke width and B&W legibility of every PNG
@@ -409,5 +334,5 @@ Full notes, including where the OAuth token lives, in `references/toolchain.md`.
 
 ## Related skills
 
-`presentation/editorial-figures` (figure house style), `productivity/docx-proposal-filler`
+`presentation/visualization` (figure house style), `productivity/office`
 (filling a client-supplied form instead of authoring), `devops/nixos-environment` (uv / font notes).

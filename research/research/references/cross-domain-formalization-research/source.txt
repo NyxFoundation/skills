@@ -1,0 +1,4 @@
+Original module: cross-domain-formalization-research
+version: 1.0.0
+author: Hermes Agent
+license: MIT

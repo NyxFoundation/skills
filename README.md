@@ -1,30 +1,24 @@
 # NyxFoundation/skills
 
 Agent skills authored by Nyx Foundation — a single repository that any agent environment
-(Claude Code, hermes agent, Codex CLI, per-project workspaces) references as its skill source.
+(Claude Code, Pi CLI, Pi Roam, Codex CLI, per-project workspaces) references as its skill source.
 
 Every skill is one directory containing a `SKILL.md` (YAML frontmatter: `name`, `description`,
 optionally `allowed-tools`) plus any supporting files, following the
 [Claude Code skills convention](https://docs.claude.com/en/docs/claude-code/skills).
-Skills are grouped **by domain**, not by agent. Only original skills we authored live here —
-skill packs that ship with vendors or upstream tools (Cloudflare, hermes-agent, …) and rehashes
-of standard agent capabilities (Claude Code's built-in dataviz / deep-research / code-review,
-generic debugging or GitHub workflow guides) are installed from their own sources or simply not
-duplicated, never mirrored into this repo.
+Skills are grouped by domain. Keep public originals in the domain folders. Put private and imported skills under the Git-ignored `local/active/<name>/` tree. Keep retired imports under `local/inactive/`. Back up local data separately. Application-managed built-ins, synced packs and plugin caches keep their own update mechanisms.
 
-## Domains
+## Main workflows
 
-| Directory | Contents |
+| Entry | Responsibility |
 |---|---|
-| `autonomous-ai-agents/` | Multi-agent orchestration (kanban-multi-agent) |
-| `creative/` | Narrative design, viral copywriting, and visualization — narrative-heat-engineering (NHE), X, press releases, YouTube, panels and proposals, [demo-creator](creative/demo-creator/SKILL.md) (repository-based product videos), [visually-3d](https://github.com/NyxFoundation/visually-3d) |
-| `devops/` | Environment and operations workflows (nixos-environment, devops-workflows, mordred-hermes-setup) |
-| `formal-methods/` | Formal specification and verification ([docs2formalspec](https://github.com/NyxFoundation/docs2formalspec)) |
-| `presentation/` | Slidev deck authoring, figures, and stage delivery (slide, arch-diagram, animated-concept-slide, editorial-figures) |
-| `productivity/` | Event management, Notion workflow optimization, Slack integration |
-| `research/` | Formalization research programs, research-to-repo workflow, LaTeX editing craft |
-| `security/` | Specification-anchored security auditing ([speca](https://github.com/NyxFoundation/speca)) |
-| `software-development/` | Nyx-specific dev workflows — asset hosting, interests-issue authoring, procedural 3D visualization |
+| [research](research/research/SKILL.md) | Investigate public sources, check claims and record reusable findings in Knowledge |
+| [development](software-development/development/SKILL.md) | Domain rules, type-driven implementation, minimal changes, debugging and review |
+| [office](productivity/office/SKILL.md) | Editable presentations, documents and spreadsheets, PDF delivery and checks |
+| [visualization](presentation/visualization/SKILL.md) | PlantUML to PNG for architecture and flows, data charts for publications |
+| [narrative-heat-engineering](creative/narrative-heat-engineering/SKILL.md) | Audience, evidence, author voice, writing and feedback |
+
+Private integrations and additional reference bundles live under local/. Run `./integrate.sh --list` for the installed source inventory. A reference directory has a guide.md and no standalone registration.
 
 Some skills (`creative/visually-3d`, `formal-methods/docs2formalspec`, `security/speca`) are thin
 wrappers that `git clone` a Nyx Foundation tool repo and drive its CLI — the skill documents the
@@ -36,59 +30,18 @@ The [format guides](creative/narrative-heat-engineering/references/formats/) inc
 
 ## Using these skills
 
-Clone once, then run `integrate.sh` to symlink every skill here into your agent's skill
-directory (Claude Code, hermes, and Codex CLI all use the same `<name>/SKILL.md` convention).
-Symlinks keep this repo authoritative — `git pull` updates every linked agent at once.
+Run `./integrate.sh` to link active skills into Pi CLI, Pi Roam, Codex and Claude Code. Use `--pi`, `--roam`, `--codex` or `--claude` to select clients. Append names to limit the selection. T3 Code and Herdr use the selected agent's skill discovery.
 
-```bash
-git clone https://github.com/NyxFoundation/skills.git ~/workspace/skills
-cd ~/workspace/skills
+- `./integrate.sh --list` shows active names and source directories.
+- `./integrate.sh --status` reports links and shared discovery from `~/.agents/skills`.
+- `./integrate.sh --remove NAME` removes managed links before retiring or renaming a skill.
+- Existing unrelated files stay in place. Duplicate names stop installation.
 
-./integrate.sh                 # link all skills into Claude Code, hermes AND Codex
-./integrate.sh --claude        # Claude Code only  (~/.claude/skills)
-./integrate.sh --hermes        # hermes agent only (~/.hermes/skills)
-./integrate.sh --codex         # Codex CLI only    (~/.codex/skills)
-./integrate.sh --list          # list linkable skills
-./integrate.sh --status        # show what is currently linked from this repo
-./integrate.sh nyx-interests narrative-heat-engineering   # only specific skills
-./integrate.sh --remove        # unlink this repo's skills again
-```
-
-Once linked, drive a skill by name from the agent — e.g. tell Claude
-「rewrite with narrative-heat-engineering(NHE) skill」 or 「add an issue for Nyx interests」.
-`--copy` makes standalone copies instead of symlinks; `--force` overwrites an existing real
-directory; targets can be pointed elsewhere with `CLAUDE_SKILLS_DIR=` / `HERMES_SKILLS_DIR=` /
-`CODEX_SKILLS_DIR=`.
-
-<img width="2525" height="941" alt="image" src="https://github.com/user-attachments/assets/fd5c198b-bd51-459b-b3fd-f3ac66077954" />
-
-<img width="2553" height="824" alt="image" src="https://github.com/user-attachments/assets/634a0ec1-f3e7-4fb1-bbf9-9e435e23250d" />
-
-### Agent-bundled skills stay at their source
-
-Skills that ship with an agent are **linked from that agent, not copied here** — otherwise the
-copy silently drifts from the version its own runtime updates. hermes-agent bundles its set under
-`~/hermes-agent/skills/<domain>/<name>/`, and `~/.hermes/skills/.bundled_manifest` is the list of
-what it considers its own. To expose one to another agent, link it directly:
-
-```bash
-ln -sfn ~/hermes-agent/skills/productivity/docx ~/.claude/skills/docx
-```
-
-Currently linked this way: `computer-use`, `docx`, `pdf`, `xlsx`, `grounded-citations`,
-`hermes-agent`, `inspecting-hermes-desktop-dom`. `integrate.sh` only manages links that point
-into this repo, so `--remove` leaves these untouched. When an agent-bundled skill needs a
-project-specific counterpart, write the counterpart here and have it name the bundled skill as
-the general-purpose fallback (see `productivity/docx-proposal-filler`).
-
-Update flow: edit skills **in this repo** via PR; after merge, each environment runs
-`git -C ~/workspace/skills pull` — symlinks pick up the change with no re-link needed. Local
-skill directories are disposable mirrors — never the editing target.
+Edit each skill here. The symlinks follow edits. Run the installer again after adding a new directory. Use a new session for clients that cache discovery.
 
 ## Self-improvement flow
 
-Because the skills are **symlinked** into each agent, editing a skill from inside Claude Code or
-hermes edits this repo's working tree directly — there is no separate copy to reconcile. To publish
+Because the skills are **symlinked** into each agent, editing a skill from inside any linked client edits this repo's working tree directly — there is no separate copy to reconcile. To publish
 an improvement, run `sync.sh` from the repo root:
 
 ```bash

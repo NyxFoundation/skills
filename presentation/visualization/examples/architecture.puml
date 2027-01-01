@@ -1,0 +1,16 @@
+@startuml
+left to right direction
+skinparam dpi 200
+skinparam defaultFontName Noto Sans CJK JP
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam ArrowColor #224A6B
+actor "申請者" as user
+rectangle "申請サービス" {
+  component "受付" as api
+  database "申請記録" as db
+}
+user --> api : 申請を送る
+api --> db : 申請を保存する
+api ..> user : 受付番号を返す
+@enduml
